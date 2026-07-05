@@ -1,0 +1,121 @@
+{
+  "theme": "dark",
+  "archetype": "4 (Swiss & High-Contrast - Dark Brutalist Variant)",
+  "emotional_tone": "Authoritative, Premium, Creative, Cinematic",
+  "design_philosophy": "A bold, typography-driven SaaS application for generating educational and explanatory video slides. Avoiding generic 'startup' aesthetics by using high-contrast Swiss Brutalism. The app should feel like a high-end cinematic control room where ideas are instantly materialized into compelling video content.",
+  "colors": {
+    "background": {
+      "default": "#0A0A0A",
+      "surface": "#121212",
+      "elevated": "#1A1A1A"
+    },
+    "text": {
+      "primary": "#F4F4F5",
+      "secondary": "#A1A1AA",
+      "muted": "#52525B"
+    },
+    "accent": {
+      "primary": "#FACC15",
+      "primary_hover": "#EAB308",
+      "primary_text": "#000000",
+      "secondary": "#F87171"
+    },
+    "border": {
+      "default": "#27272A",
+      "focus": "#FACC15"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Cabinet Grotesk",
+      "body": "JetBrains Mono",
+      "display": "Unbounded"
+    },
+    "scales": {
+      "h1": "text-5xl sm:text-6xl+ font-black tracking-tighter leading-none",
+      "h2": "text-3xl sm:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "body": "text-base font-normal leading-relaxed tracking-normal",
+      "label": "text-xs font-bold uppercase tracking-[0.2em]"
+    },
+    "installation_instructions": "Add Google Fonts or custom font imports for Cabinet Grotesk, JetBrains Mono, and Unbounded in index.css."
+  },
+  "spacing_and_layout": {
+    "container": "max-w-7xl mx-auto px-6 lg:px-12",
+    "section_gap": "gap-20 md:gap-32",
+    "component_gap": "gap-6 md:gap-8",
+    "bento_grid": {
+      "columns": "grid-cols-1 md:grid-cols-12",
+      "gap": "gap-6",
+      "usage": "Use for the user library and dashboard overview."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#FACC15] text-black font-bold uppercase tracking-wider rounded-none px-8 py-4 border-2 border-transparent hover:bg-[#EAB308] hover:-translate-y-1 transition-transform",
+      "secondary": "bg-transparent text-white font-bold uppercase tracking-wider rounded-none px-8 py-4 border-2 border-[#27272A] hover:border-white transition-colors",
+      "ghost": "bg-transparent text-gray-400 hover:text-white px-4 py-2 uppercase text-sm tracking-widest transition-colors"
+    },
+    "cards": {
+      "base": "bg-[#121212] border border-[#27272A] p-6 md:p-8 rounded-none relative overflow-hidden group",
+      "hover": "hover:border-[#52525B] transition-colors duration-300"
+    },
+    "inputs": {
+      "text": "bg-[#0A0A0A] border-2 border-[#27272A] rounded-none px-6 py-4 text-white placeholder-gray-600 focus:border-[#FACC15] focus:outline-none transition-colors w-full font-mono",
+      "textarea": "bg-[#0A0A0A] border-2 border-[#27272A] rounded-none px-6 py-4 text-white placeholder-gray-600 focus:border-[#FACC15] focus:outline-none transition-colors w-full font-mono resize-none"
+    },
+    "shadcn_customization": "Override default Shadcn border-radius everywhere to `rounded-none`. Use harsh borders and high contrast. Disable all generic soft drop shadows. Replace them with solid 1px borders or hard harsh shadows if necessary."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Buttons lift by 4px (-translate-y-1). Cards highlight borders to a lighter gray. Links get an underline expansion.",
+    "page_transitions": "Fade in with a slight vertical slide up (10px) using framer-motion.",
+    "slide_carousel": "Smooth horizontal scrolling for slide navigation. Use standard CSS snap-x or framer-motion drag constraints.",
+    "loading_state": "Avoid generic spinners. Use a fast, looping neon yellow progress bar or an ASCII-style terminal loader to emphasize 'AI Generation'."
+  },
+  "visual_enhancers": {
+    "borders": "Expose the grid structure where possible. Use border-b and border-r extensively on list items to create a technical/dashboard feel.",
+    "glassmorphism": "Avoid glassmorphism. Use solid `#121212` backgrounds for modals and headers to maintain the brutalist aesthetic.",
+    "overlays": "Max overlay opacity bg-black/50. Prefer harsh cutoffs over smooth gradients."
+  },
+  "icons": {
+    "library": "@phosphor-icons/react",
+    "style": "Duotone or bold weight for primary actions, regular for standard UI. High contrast."
+  },
+  "specific_page_guidelines": {
+    "hero_and_prompt": "Massive 'Cabinet Grotesk' heading (e.g., 'Transform Ideas into Cinematic Slides.'). A prominent, oversized prompt input box placed dead center or left-aligned on a rigid grid. The 'Generate' button should be glaringly obvious (Neon Yellow).",
+    "editor_workspace": "A control-room layout. Left panel (col-span-3): Vertical scrolling film-strip of generated slides. Main area (col-span-9): The active slide editor canvas. Dark, dense, and functional spacing (`gap-4`).",
+    "export_modal": "A striking modal with a high-contrast 'Rendering...' progress bar. Big square buttons for 'Download MP4', 'Share Link', and 'Publish to YouTube'.",
+    "dashboard_library": "A Bento grid of previously created videos. Each card shows a thumbnail of the first slide, title in monospace font, and a play overlay."
+  },
+  "accessibility": {
+    "testing_attributes": "All interactive elements MUST include `data-testid` (e.g., `data-testid=\"prompt-input\"`, `data-testid=\"generate-btn\"`, `data-testid=\"slide-thumbnail-1\"`, `data-testid=\"download-mp4-btn\"`).",
+    "contrast": "Text contrast must meet WCAG AA standards. The neon yellow against black is highly legible. The off-white primary text prevents eye strain against pure black."
+  },
+  "media": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1734562520377-357b990aa9ab?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHRlY2hub2xvZ3klMjBkYXJrJTIwbmVvbiUyMHllbGxvd3xlbnwwfHx8fDE3ODMyNzk0NjN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract yellow and black background pattern",
+        "category": "hero_texture"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1771875802933-96402f31a45a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMHRlY2hub2xvZ3klMjBkYXJrJTIwbmVvbiUyMHllbGxvd3xlbnwwfHx8fDE3ODMyNzk0NjN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract streaks of light",
+        "category": "processing_state_bg"
+      }
+    ],
+    "placeholders": [
+      {
+        "url": "https://images.unsplash.com/photo-1692255359792-bc8bf9985925?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxwcmVzZW50YXRpb24lMjBzbGlkZXMlMjB0ZW1wbGF0ZXxlbnwwfHx8fDE3ODMyNzk0NjN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Presentation slide placeholder image",
+        "category": "slide_thumbnail"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1519799297475-fdcbf5f5953b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwyfHxmaWxtJTIwc3RyaXAlMjBjaW5lbWElMjA0a3xlbnwwfHx8fDE3ODMyNzk0NjN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Cinematic video camera",
+        "category": "video_export_thumbnail"
+      }
+    ]
+  },
+  "instructions_to_main_agent": "Ensure all layout grids use the 'Tetris' or 'Control Room' grid philosophy. No generic soft shadows. Ensure `data-testid` is placed on EVERY button, input, and form. Use raw HTML/Tailwind for the marketing/landing page, and highly customized Shadcn components (rounded-none) for the editor UI. Use standard React state or Zustand for slide data. Build the frontend purely in JavaScript (.js/.jsx), not TypeScript."
+}
