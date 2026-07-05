@@ -5,6 +5,7 @@ import { Play, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { useAuth } from "@/AuthContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const LIBRARY_POLL_MS = 5000;
 
 export default function Library() {
   const [tasks, setTasks] = useState([]);
@@ -12,9 +13,10 @@ export default function Library() {
 
   useEffect(() => {
     if (loading) return;
-    const fetch = () => axios.get(`${API}/tasks`).then((r) => setTasks(r.data)).catch(() => {});
-    fetch();
-    const t = setInterval(fetch, 5000);
+    const fetchTasks = () =>
+      axios.get(`${API}/tasks`).then((r) => setTasks(r.data)).catch((err) => console.warn("tasks fetch failed", err));
+    fetchTasks();
+    const t = setInterval(fetchTasks, LIBRARY_POLL_MS);
     return () => clearInterval(t);
   }, [loading, user]);
 

@@ -1,0 +1,24 @@
+{
+  "summary": "SlideCast v2 code-quality refactor regression pass. Backend: all critical endpoints (POST /api/generate, GET /api/tasks/{id}, PATCH /api/tasks/{id}/slides/{index}, POST /api/tasks/{id}/rerender, GET /api/tasks anon, GET /api/auth/me anon) working. Generated a new 9:16 3-slide task; MP4 verified via ffprobe as 1080x1920 h264+aac. Frontend: Home renders all required testids, TopBar login-btn redirects to auth.emergentagent.com. Result page (/task/:id) renders result-video, download-mp4-btn, share-link-btn (toast 'Link copiado' shown), youtube-btn, rerender-all-btn, slide-thumb-0..2, active-slide, edit-slide-btn, rerender-slide-btn; edit reveals edit-title/bullets/narration/image-prompt with save/cancel; PATCH persists. Library anon shows library-login-btn and lists anonymous tasks with status badges. Rerender transitioned task rendering->done successfully.",
+  "tested_scope": ["frontend", "backend", "integration"],
+  "passed": [
+    "Home renders prompt-input, voice-select, slide-count-select, aspect-16-9, aspect-9-16, generate-btn, login-btn, example-0..3",
+    "TopBar login-btn redirects to https://auth.emergentagent.com/?redirect=...",
+    "POST /api/generate returns {task_id} (HTTP 200)",
+    "New 9:16 3-slide task polled to done in ~40s; MP4 1080x1920 h264+aac (ffprobe verified)",
+    "Result page /task/:id renders result-video, download-mp4-btn, share-link-btn, youtube-btn, rerender-all-btn, slide-thumb-0..2, active-slide, edit-slide-btn, rerender-slide-btn",
+    "edit-slide-btn reveals edit-title/edit-bullets/edit-narration/edit-image-prompt, save-slide-btn, cancel-edit-btn",
+    "Save slide via UI + PATCH /api/tasks/{id}/slides/{index} persists (title & narration confirmed)",
+    "Share-link-btn shows toast 'Link copiado'",
+    "Library anonymous shows library-login-btn and library-item-{id} cards with status badges",
+    "GET /api/tasks anon returns only user_id=null tasks (13/13 verified)",
+    "GET /api/auth/me anon returns 401",
+    "POST /api/tasks/{id}/rerender transitions task through rendering back to done"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Review request mentioned route '/result/:id' but actual route is '/task/:id' (per App.js). All tests re-ran on correct URL and passed. Clipboard 'Write permission denied' seen in headless Playwright is a browser permission artifact — the app's toast fallback still displays 'Link copiado'."
+}

@@ -126,7 +126,7 @@ export default function Home() {
               <div className="text-xs uppercase tracking-widest text-gray-500 mb-3">Exemplos</div>
               <div className="flex flex-wrap gap-2">
                 {EXAMPLES.map((ex, i) => (
-                  <button key={i} data-testid={`example-${i}`} onClick={() => setPrompt(ex)}
+                  <button key={ex} data-testid={`example-${i}`} onClick={() => setPrompt(ex)}
                     className="text-xs px-4 py-2 border border-[#27272A] text-gray-300 hover:border-[#FACC15] hover:text-[#FACC15] font-mono">
                     {ex}
                   </button>
@@ -142,7 +142,7 @@ export default function Home() {
               { icon: Download, label: "Exportação MP4", desc: "Baixe ou compartilhe o link." },
               { icon: Zap, label: "Formato Shorts", desc: "16:9 landscape ou 9:16 vertical." },
             ].map((f, i) => (
-              <div key={i} className="bg-[#121212] border border-[#27272A] p-5 flex items-start gap-4 hover:border-[#52525B]">
+              <div key={f.label} className="bg-[#121212] border border-[#27272A] p-5 flex items-start gap-4 hover:border-[#52525B]">
                 <div className="w-10 h-10 bg-[#0A0A0A] border border-[#27272A] flex items-center justify-center shrink-0">
                   <f.icon className="w-5 h-5 text-[#FACC15]" />
                 </div>

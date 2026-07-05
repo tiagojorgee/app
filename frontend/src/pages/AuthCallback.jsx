@@ -25,7 +25,9 @@ export default function AuthCallback() {
       try {
         await axios.post(`${API}/auth/session`, { session_id: sessionId });
         await refresh();
-      } catch {}
+      } catch (err) {
+        console.warn("session exchange failed", err);
+      }
       window.history.replaceState({}, document.title, "/");
       nav("/", { replace: true });
     })();

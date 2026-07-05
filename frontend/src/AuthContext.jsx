@@ -14,7 +14,9 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await axios.get(`${API}/auth/me`);
       setUser(data);
-    } catch {
+    } catch (err) {
+      // 401 is expected for anonymous users; only log unexpected failures
+      if (err?.response?.status !== 401) console.warn("auth/me failed", err);
       setUser(null);
     } finally {
       setLoading(false);
@@ -40,7 +42,9 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await axios.post(`${API}/auth/logout`);
-    } catch {}
+    } catch (err) {
+      console.warn("auth/logout failed", err);
+    }
     setUser(null);
     window.location.href = "/";
   };

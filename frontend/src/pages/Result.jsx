@@ -7,6 +7,10 @@ import { Download, Copy, Youtube, ArrowLeft, Edit3, RefreshCw, Save, X } from "l
 const BACKEND = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND}/api`;
 
+const POLL_INTERVAL_MS = 2500;
+const RERENDER_START_DELAY_MS = 1500;
+const POLL_RETRY_MS = 3000;
+
 const STAGE_LABELS = {
   queued: "Na fila",
   writing_script: "Escrevendo roteiro",
@@ -32,9 +36,10 @@ export default function Result() {
         const { data } = await axios.get(`${API}/tasks/${id}`);
         if (!mounted) return;
         setTask(data);
-        if (data.status !== "done" && data.status !== "error") setTimeout(poll, 2500);
-      } catch (e) {
-        if (mounted) setTimeout(poll, 3000);
+        if (data.status !== "done" && data.status !== "error") setTimeout(poll, POLL_INTERVAL_MS);
+      } catch (err) {
+        console.warn("task poll failed", err);
+        if (mounted) setTimeout(poll, POLL_RETRY_MS);
       }
     };
     poll();
@@ -67,7 +72,8 @@ export default function Result() {
       setEditing(false);
       const { data } = await axios.get(`${API}/tasks/${id}`);
       setTask(data);
-    } catch {
+    } catch (err) {
+      console.warn("save slide failed", err);
       toast.error("Erro ao salvar");
     }
   };
@@ -82,10 +88,10 @@ export default function Result() {
         setTask(data);
         if (data.status === "done" || data.status === "error") {
           setRerendering(false);
-        } else setTimeout(poll, 2500);
+        } else setTimeout(poll, POLL_INTERVAL_MS);
       };
-      setTimeout(poll, 1500);
-    } catch { toast.error("Erro"); setRerendering(false); }
+      setTimeout(poll, RERENDER_START_DELAY_MS);
+    } catch (err) { console.warn("rerender slide failed", err); toast.error("Erro"); setRerendering(false); }
   };
 
   const rerenderAll = async () => {
@@ -97,10 +103,10 @@ export default function Result() {
         const { data } = await axios.get(`${API}/tasks/${id}`);
         setTask(data);
         if (data.status === "done" || data.status === "error") setRerendering(false);
-        else setTimeout(poll, 2500);
+        else setTimeout(poll, POLL_INTERVAL_MS);
       };
-      setTimeout(poll, 1500);
-    } catch { toast.error("Erro"); setRerendering(false); }
+      setTimeout(poll, RERENDER_START_DELAY_MS);
+    } catch (err) { console.warn("rerender all failed", err); toast.error("Erro"); setRerendering(false); }
   };
 
   const copyShare = () => {
@@ -179,7 +185,7 @@ export default function Result() {
             <div className="text-xs uppercase tracking-widest text-gray-500 mb-3">Slides</div>
             <div className="space-y-2 max-h-[640px] overflow-y-auto pr-2">
               {slides.map((s, i) => (
-                <button key={i} data-testid={`slide-thumb-${i}`} onClick={() => { setActive(i); setEditing(false); }}
+                <button key={s.index} data-testid={`slide-thumb-${i}`} onClick={() => { setActive(i); setEditing(false); }}
                   className={`w-full text-left border-2 p-3 transition-colors ${i === active ? "border-[#FACC15] bg-[#121212]" : "border-[#27272A] bg-[#121212] hover:border-[#52525B]"}`}>
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-[10px] font-mono text-[#FACC15]">{String(i + 1).padStart(2, "0")}</span>
@@ -237,7 +243,7 @@ export default function Result() {
                       <h2 className="font-display text-3xl uppercase mb-4 leading-tight">{activeSlide.title}</h2>
                       <ul className="space-y-2 mb-6">
                         {(activeSlide.bullets || []).map((b, i) => (
-                          <li key={i} className="flex gap-3 text-sm text-gray-300">
+                          <li key={`${active}-${i}-${b.slice(0, 20)}`} className="flex gap-3 text-sm text-gray-300">
                             <span className="w-3 h-3 bg-[#FACC15] mt-1 shrink-0" />
                             <span>{b}</span>
                           </li>
@@ -278,7 +284,7 @@ export default function Result() {
                           className="w-full bg-[#0A0A0A] border-2 border-[#27272A] px-4 py-3 text-white font-mono focus:outline-none focus:border-[#FACC15] resize-none" />
                       </div>
                       <div className="text-xs text-gray-500 font-mono">
-                        Dica: após salvar, use "Re-renderizar slide" para aplicar as mudanças no vídeo.
+                        Dica: após salvar, use &quot;Re-renderizar slide&quot; para aplicar as mudanças no vídeo.
                       </div>
                     </div>
                   )}
