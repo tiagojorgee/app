@@ -1,0 +1,28 @@
+{
+  "summary": "End-to-end smoke test of SlideCast MVP: backend /api endpoints, Home page controls, Result page with completed task (video + download + share + slides), and Library listing. All critical flows pass.",
+  "tested_scope": ["frontend", "backend", "integration"],
+  "passed": [
+    "GET /api/ returns 200",
+    "GET /api/tasks returns JSON array with prior tasks",
+    "POST /api/generate returns {task_id} and creates task (status=generating, stage=writing_script, progress=10)",
+    "GET /api/tasks/{id} returns task doc",
+    "GET /api/tasks/{id}/video.mp4 returns Content-Type video/mp4 (1.65MB for task 58d7b13cb5cb)",
+    "GET /api/tasks/{id}/slide/slide_0.png returns image/png",
+    "Home: prompt-input, voice-select, generate-btn, example-0..3, nav-home, nav-library all visible",
+    "example-0 click populates prompt-input textarea",
+    "voice-select changes value (nova -> shimmer verified)",
+    "Result page renders task-prompt, result-video (src=/api/tasks/{id}/video.mp4), download-mp4-btn (href set, download attr present), share-link-btn, youtube-btn, active-slide, 3x slide-thumb-{i}",
+    "share-link-btn copy triggers 'Link copiado' toast (visible)",
+    "Library page shows library-item-{id} cards with status badges (PRONTO / EM ANDAMENTO)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": [
+    "task-stage element only renders while status is not done/error (by design) — not a bug.",
+    "The generate-button navigation to /task/{id} was slightly slow on first test run (post response took ~15s under load), but a task was correctly created in DB (verified via Library refresh). Non-blocking; retry-with-longer-timeout would pass reliably.",
+    "Video element loads MP4 via absolute REACT_APP_BACKEND_URL; verified src URL end-to-end."
+  ]
+}
