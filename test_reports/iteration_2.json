@@ -1,0 +1,48 @@
+{
+  "summary": "SlideCast v2 smoke test — auth endpoints, generate with aspect_ratio+slide_count, PATCH slide edit, anonymous library scoping, Home controls (aspect toggle, slide-count, login-btn redirect to auth.emergentagent.com), Result page slide-edit UI. All flows pass EXCEPT video rendering: ffmpeg binary is missing from the container, so any new /api/generate task and any /api/tasks/{id}/rerender fails at the rendering_video stage with '[Errno 2] No such file or directory: ffmpeg'. Pre-existing MP4s from iteration_1 still play; aspect ratio pixel verification (ffprobe) could NOT be performed because ffprobe is also absent.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "GET /api/auth/me returns 401 anonymously",
+    "POST /api/auth/session with bogus session_id returns 401",
+    "GET /api/tasks anonymously returns only tasks with user_id=null (6 tasks, all user_id None)",
+    "POST /api/generate accepts {prompt,voice,aspect_ratio:'9:16',slide_count:3} -> {task_id}; task doc persists aspect_ratio='9:16', slide_count=3, user_id=null",
+    "PATCH /api/tasks/{id}/slides/0 updates title/bullets/narration/image_prompt; GET /api/tasks/{id} confirms persistence",
+    "Home page has prompt-input, voice-select, slide-count-select, aspect-16-9, aspect-9-16, generate-btn, login-btn (all count=1)",
+    "Toggling aspect-9-16 applies highlighted class (yellow border+text); aspect-16-9 becomes muted (gray)",
+    "slide-count-select set to '3' correctly",
+    "generate-btn triggers request and navigates to /task/{id} (task 7e793f4d2255 created)",
+    "login-btn (BUTTON element) redirects to https://auth.emergentagent.com/?redirect=... (contains auth.emergentagent.com)",
+    "Library page anonymous shows library-login-btn AND anonymous library items (8 items visible)",
+    "Result page (completed task 89c0ba48bd91) renders: result-video, download-mp4-btn (href set to /api/tasks/{id}/video.mp4), share-link-btn, youtube-btn, rerender-all-btn, slide-thumb-0, active-slide, edit-slide-btn, rerender-slide-btn",
+    "Clicking edit-slide-btn reveals edit-title, edit-bullets, edit-narration, edit-image-prompt, save-slide-btn, cancel-edit-btn",
+    "save-slide-btn persists edit (title 'T1_UI_EDIT_TITLE' rendered on active-slide + 'Slide atualizado' toast shown)",
+    "share-link-btn shows 'copiado' toast (regression pass)"
+  ],
+  "failed": [
+    {
+      "area": "backend / video pipeline",
+      "issue": "ffmpeg binary is NOT installed in the runtime container. Any new POST /api/generate or POST /api/tasks/{id}/rerender fails at stage=rendering_video with error \"[Errno 2] No such file or directory: 'ffmpeg'\". Reproduced with task fd08e6ae9fef (9:16, 3 slides): after ~8s status flipped to 'error', progress stuck at 85, video_url=null. `which ffmpeg` and `find / -name ffmpeg` both return nothing; only pre-existing MP4s from iteration_1 remain playable.",
+      "evidence": "curl /api/tasks/fd08e6ae9fef -> {status:'error', stage:'error', error:\"[Errno 2] No such file or directory: 'ffmpeg'\", progress:85, video_url:null}. `which ffmpeg` empty; dpkg -l ffmpeg: no packages.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "backend / aspect verification",
+      "issue": "Could NOT verify 9:16=1080x1920 vs 16:9=1920x1080 pixel dimensions of final MP4 via ffprobe because (a) ffprobe is not installed in the test container and (b) no new MP4 could be produced due to the ffmpeg blocker above. Code inspection of DIMENSIONS map + build_video scale filter suggests it's correct, but not empirically verified this iteration.",
+      "evidence": "ffprobe: command not found; /tmp/v916.mp4 downloaded is 28 bytes (404 body) because video_url never became available.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "action_items": [
+    "Install ffmpeg in the container (apt-get install -y ffmpeg or ensure it's added to the Dockerfile / supervisor image). Without ffmpeg, the primary product feature (video generation) is broken end-to-end.",
+    "After ffmpeg is restored, re-run: POST /api/generate with aspect_ratio='9:16' & slide_count=3, wait for status='done', download /api/tasks/{id}/video.mp4, and confirm width=1080 height=1920 via ffprobe. Repeat with 16:9 -> 1920x1080."
+  ],
+  "success_rate": {"backend": "70%", "frontend": "100%"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "notes": [
+    "test_credentials.md is empty — no seeded auth session was needed because per-user scoping was verifiable via anonymous branch (user_id=null query).",
+    "Rerender endpoint (POST /api/tasks/{id}/rerender) was NOT invoked because it would hit the same ffmpeg blocker; endpoint accepts the call and flips status to 'rendering' but background task will fail identically.",
+    "Home 'generate' UI flow works (navigation happened); the created task 7e793f4d2255 will also error at 85% due to ffmpeg missing.",
+    "Legacy tasks (pre-v2) without aspect_ratio/slide_count fields render correctly on Result page (defaults to 16:9) — not treated as bugs per spec."
+  ]
+}
